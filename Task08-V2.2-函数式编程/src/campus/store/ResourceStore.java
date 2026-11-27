@@ -13,13 +13,13 @@ import java.util.stream.Collectors;
 
 /**
  * 内存资源存储，承担信息专家（Information Expert）职责，V2.2 改为函数式查询。
- *
+ * <p>
  * 与 UserStore 同一套路：集合在谁手里，查询与编号生成就归谁。
- *
+ * <p>
  * 这一轮把集合遍历全部换成 Stream：
  * 一是去掉手写的循环和临时变量，二是把「筛选什么、按什么排序」写在一条链上，
  * 读代码时不用在脑子里模拟下标。
- *
+ * <p>
  * 每个方法里都保留了旧 for 循环写法（注释形式），方便对照两种写法的差别。
  * 约束：查询方法只读集合，不修改原集合、不做 IO；返回列表为新建副本，
  * 调用方修改副本不影响容器状态。该约束使同一查询可重复调用且结果稳定。
@@ -52,8 +52,8 @@ public class ResourceStore {
     }
 
     /**
-     * 按编号查找，返回 Optional，把「可能找不到」写进类型里。
-     *
+     * 按编号查找并返回 Optional，让「可能找不到」体现在类型上。
+     * <p>
      * 旧写法（V2.1）：
      *   for (CampusResource resource : resources) {
      *       if (resource.getId().equals(id)) {
@@ -74,7 +74,7 @@ public class ResourceStore {
 
     /**
      * 按状态筛选，返回副本。
-     *
+     * <p>
      * 旧写法：
      *   List<CampusResource> result = new ArrayList<>();
      *   for (CampusResource resource : resources) {
@@ -93,7 +93,7 @@ public class ResourceStore {
 
     /**
      * 名称模糊查询，忽略大小写，结果按编号升序。
-     *
+     * <p>
      * 旧写法：
      *   List<CampusResource> result = new ArrayList<>();
      *   for (CampusResource resource : resources) {
@@ -148,7 +148,7 @@ public class ResourceStore {
     /**
      * 生成下一个编号：取现有最大序号加一，格式 R001。
      * 不复用已删除的编号，避免「同一个编号先后指向两个资源」的歧义。
-     *
+     * <p>
      * 旧写法：循环比较 max；现在一行 mapToInt().max()。
      */
     public String nextId() {

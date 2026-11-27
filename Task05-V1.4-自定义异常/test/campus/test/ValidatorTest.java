@@ -10,14 +10,15 @@ import campus.utils.Validator;
 
 /**
  * 校验规则测试（V1.4）。
- *
+ * <p>
  * 校验器是「契约的第一道门」：它在入口处把非法输入拦下来，
  * 使业务方法可以假定拿到的参数已经合法。测试要证明三件事：
  * 非法输入抛的是哪一个异常子类、合法输入不抛异常、登录场景不触发查重。
  */
 public class ValidatorTest {
 
-    private static UserStore storeWith(String username) {
+    private static UserStore storeWithAlice() {
+        String username = "alice";
         UserStore store = new UserStore();
         store.add(new User(username, "123456", Roles.STUDENT, "2026-11-12 08:00:00"));
         return store;
@@ -53,16 +54,14 @@ public class ValidatorTest {
 
         runner.run("重复账号在注册场景抛已存在异常", () -> {
             try {
-                Validator.requireValidUsername(storeWith("alice"), "alice", true);
+                Validator.requireValidUsername(storeWithAlice(), "alice", true);
                 Assert.fail("重复账号应被拒绝");
             } catch (UserExistsException expected) {
                 Assert.contains("alice", expected.getMessage(), "提示应包含冲突账号");
             }
         });
 
-        runner.run("登录场景不校验重复", () -> {
-            Validator.requireValidUsername(storeWith("alice"), "alice", false);
-        });
+        runner.run("登录场景不校验重复", () -> Validator.requireValidUsername(storeWithAlice(), "alice", false));
 
         runner.run("密码短于六位在注册场景被拒绝", () -> {
             try {
@@ -73,13 +72,9 @@ public class ValidatorTest {
             }
         });
 
-        runner.run("登录场景不校验密码长度", () -> {
-            Validator.requireValidPassword("12345", false);
-        });
+        runner.run("登录场景不校验密码长度", () -> Validator.requireValidPassword("12345", false));
 
-        runner.run("六位密码在注册场景通过", () -> {
-            Validator.requireValidPassword("123456", true);
-        });
+        runner.run("六位密码在注册场景通过", () -> Validator.requireValidPassword("123456", true));
 
         runner.run("空密码抛参数为空异常", () -> {
             try {

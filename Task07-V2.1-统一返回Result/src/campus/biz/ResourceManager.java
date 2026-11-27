@@ -17,10 +17,10 @@ import java.util.List;
 
 /**
  * 资源业务类（V2.1）。
- *
+ * <p>
  * 与 V2.0 的差别只有返回值：全部改成 Result，不再返回对象或 boolean。
  * 业务逻辑、校验顺序、落盘时机都没有变化——这一轮不动行为，只统一"怎么把结果交出去"。
- *
+ * <p>
  * 每个方法内部把 BusinessException 转成 Result.fail：
  * 好处是界面层不用认识七八种异常类型，只判断 isSuccess；
  * 代价是每个方法都有一段 try/catch，等任务 10 分层后再考虑收敛。
@@ -71,7 +71,7 @@ public class ResourceManager {
         }
     }
 
-    /** 按编号查询：学生只能看可预约资源，停用与占用的详情不对学生开放 */
+    /** 按编号查询：学生只能查看可预约资源，停用与占用的详情不向学生开放 */
     public Result<CampusResource> findById(User operator, String id) {
         try {
             Validator.requireNonBlank(id, "资源编号");
@@ -125,7 +125,9 @@ public class ResourceManager {
             if (hasBookingRecord(trimmedId)) {
                 throw new BusinessException("资源 " + trimmedId + " 存在预约记录，禁止删除。");
             }
-            store.removeById(trimmedId);
+            if (!store.removeById(trimmedId)) {
+                throw new ResourceNotFoundException("未找到编号为 " + trimmedId + " 的资源。");
+            }
             FileUtil.saveResources(store.snapshot());
             return Result.success("删除成功：" + trimmedId + " 已从资源列表中移除。");
         } catch (BusinessException e) {
@@ -137,6 +139,7 @@ public class ResourceManager {
      * 判断资源是否有预约记录。
      * V2.0 起先留成钩子返回 false；任务 9 会替换为真实查询，不动调用点。
      */
+    @SuppressWarnings({"unused", "SameReturnValue"})
     private boolean hasBookingRecord(String resourceId) {
         return false;
     }

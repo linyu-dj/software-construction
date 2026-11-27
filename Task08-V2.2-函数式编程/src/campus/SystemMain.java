@@ -17,14 +17,14 @@ import java.util.Scanner;
 
 /**
  * V2.1 统一返回 Result —— 所有业务方法的返回值标准化。
- *
+ * <p>
  * 本版本改动：
  * 1. 新增泛型 Result<T>，提供 success / fail 静态工厂
  * 2. 用户业务从主类搬进 UserManager，注册、登录、查询统一返回 Result
  * 3. ResourceManager 五个方法全部改为返回 Result
  * 4. 控制台只判断 isSuccess 并打印 msg，不再认识具体异常类型
- *
- * 行为与 V2.0 完全一致：同样的输入，同样的提示，同样的落盘结果。
+ * <p>
+ * 行为与 V2.0 完全一致：输入相同，提示相同，落盘结果也相同。
  * 本阶段仍不做分层，Manager 继续留在 biz 包，为任务 10 重构保留素材。
  */
 public class SystemMain {
@@ -264,14 +264,15 @@ public class SystemMain {
     private static ResourceStatus readStatus(Scanner scanner) {
         System.out.println("选择状态：[1] 可预约   [2] 占用   [3] 停用");
         String choice = readLine(scanner, "状态序号：");
-        if ("1".equals(choice)) {
-            return ResourceStatus.AVAILABLE;
-        }
-        if ("2".equals(choice)) {
-            return ResourceStatus.OCCUPIED;
-        }
-        if ("3".equals(choice)) {
-            return ResourceStatus.DISABLED;
+        switch (choice) {
+            case "1":
+                return ResourceStatus.AVAILABLE;
+            case "2":
+                return ResourceStatus.OCCUPIED;
+            case "3":
+                return ResourceStatus.DISABLED;
+            default:
+                break;
         }
         System.out.println("操作未完成：状态序号只能是 1、2 或 3。");
         return null;
@@ -324,12 +325,12 @@ public class SystemMain {
             System.out.println("暂无可展示的资源。");
             return;
         }
-        System.out.println(String.format("%-6s %-14s %-10s %-8s %s",
-                "编号", "名称", "类型", "状态", "位置"));
+        System.out.printf("%-6s %-14s %-10s %-8s %s%n",
+                "编号", "名称", "类型", "状态", "位置");
         // 旧写法是 for 循环逐条 println，这里换成 forEach，纯粹为了让遍历风格统一
-        resources.forEach(resource -> System.out.println(String.format("%-6s %-14s %-10s %-8s %s",
+        resources.forEach(resource -> System.out.printf("%-6s %-14s %-10s %-8s %s%n",
                 resource.getId(), resource.getName(), resource.getType(),
-                resource.getStatus().getLabel(), resource.getLocation())));
+                resource.getStatus().getLabel(), resource.getLocation()));
     }
 
     private static void printSection(String title) {

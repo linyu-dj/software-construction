@@ -10,7 +10,7 @@ import campus.store.UserStore;
 
 /**
  * 参数与权限校验器。
- *
+ * <p>
  * 校验规则属于业务规则，不属于流程控制，所以从 SystemMain 抽出来。
  * 约定：方法名用 require 开头，失败即抛异常，成功静默返回——
  * 调用方不需要判断返回值，「校验不过就停下」由异常保证。
@@ -29,7 +29,7 @@ public final class Validator {
 
     /**
      * 账号校验：空值、非法字符、重复各抛对应异常。
-     *
+     * <p>
      * @param requireUnique 注册场景为 true；登录只校验非空，传 false
      */
     public static void requireValidUsername(UserStore store, String username, boolean requireUnique) {
@@ -46,7 +46,7 @@ public final class Validator {
 
     /**
      * 密码校验：空值抛参数为空；长度不足抛业务异常。
-     *
+     * <p>
      * @param requireStrength 注册场景为 true；登录只校验非空，传 false
      */
     public static void requireValidPassword(String password, boolean requireStrength) {

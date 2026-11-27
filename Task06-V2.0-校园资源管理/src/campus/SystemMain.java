@@ -20,14 +20,14 @@ import java.util.Scanner;
 
 /**
  * V2.0 校园资源管理 —— 在 V1.4 的用户体系上长出第一个真正的业务对象。
- *
+ * <p>
  * 本版本新增：
  * 1. CampusResource 实体与 ResourceStatus 三态枚举
  * 2. ResourceStore 持有资源集合，并按 R001 规则生成唯一编号
  * 3. ResourceManager 承担资源业务：权限校验、增删改查、落盘
  * 4. 登录后按角色分菜单：管理员可增删改查，学生只能查可预约资源
  * 5. 新增 PermissionDeniedException，越权操作由父类统一兜底
- *
+ * <p>
  * 版本约束：本阶段仍不分层，Manager 暂放 biz 包，为任务 10 的三层重构留素材。
  */
 public class SystemMain {
@@ -267,14 +267,15 @@ public class SystemMain {
     private static ResourceStatus readStatus(Scanner scanner) {
         System.out.println("选择状态：[1] 可预约   [2] 占用   [3] 停用");
         String choice = readLine(scanner, "状态序号：");
-        if ("1".equals(choice)) {
-            return ResourceStatus.AVAILABLE;
-        }
-        if ("2".equals(choice)) {
-            return ResourceStatus.OCCUPIED;
-        }
-        if ("3".equals(choice)) {
-            return ResourceStatus.DISABLED;
+        switch (choice) {
+            case "1":
+                return ResourceStatus.AVAILABLE;
+            case "2":
+                return ResourceStatus.OCCUPIED;
+            case "3":
+                return ResourceStatus.DISABLED;
+            default:
+                break;
         }
         throw new EmptyParamException("状态序号只能是 1、2 或 3。");
     }
@@ -295,12 +296,12 @@ public class SystemMain {
             System.out.println("暂无可展示的资源。");
             return;
         }
-        System.out.println(String.format("%-6s %-14s %-10s %-8s %s",
-                "编号", "名称", "类型", "状态", "位置"));
+        System.out.printf("%-6s %-14s %-10s %-8s %s%n",
+                "编号", "名称", "类型", "状态", "位置");
         for (CampusResource resource : resources) {
-            System.out.println(String.format("%-6s %-14s %-10s %-8s %s",
+            System.out.printf("%-6s %-14s %-10s %-8s %s%n",
                     resource.getId(), resource.getName(), resource.getType(),
-                    resource.getStatus().getLabel(), resource.getLocation()));
+                    resource.getStatus().getLabel(), resource.getLocation());
         }
     }
 

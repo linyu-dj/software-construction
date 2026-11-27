@@ -9,7 +9,7 @@ import java.util.List;
 
 /**
  * 资源存储测试（V2.0）。
- *
+ * <p>
  * 存储类承担两件事：集合管理与编号生成。编号生成规则是「取现有最大序号加一」，
  * 因此删掉中间编号不会回收空号——测试专门覆盖这一点，因为编号复用会让
  * 历史记录与新资源指向同一个标识，属于数据层面的隐患。
@@ -21,9 +21,7 @@ public class ResourceStoreTest {
     }
 
     public static void runAll(TestRunner runner) {
-        runner.run("空集合首个编号为 R001", () -> {
-            Assert.equals("R001", new ResourceStore().nextId(), "空集合应从 R001 开始");
-        });
+        runner.run("空集合首个编号为 R001", () -> Assert.equals("R001", new ResourceStore().nextId(), "空集合应从 R001 开始"));
 
         runner.run("编号按最大序号加一顺延", () -> {
             ResourceStore store = new ResourceStore();

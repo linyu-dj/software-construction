@@ -10,24 +10,18 @@ import java.util.Scanner;
 
 /**
  * V1.2 面向对象封装 —— 用户数据由「用户名-密码」的扁平映射升级为 User 对象集合。
- *
  * 本版本改动：
  * 1. 新增 campus.entity.User，承载 username / password / role / registerTime 四个字段
  * 2. 存储由 HashMap&lt;String, String&gt; 改为 List&lt;User&gt;
  * 3. 注册时组装完整对象：角色固定为 student，注册时间取当前时间
  * 4. 登录成功后打印完整用户信息，便于核对角色与注册时间
- *
  * 版本约束：本阶段仍不持久化、不抛自定义异常，分别由 V1.3、V1.4 接手。
  */
 public class SystemMain {
 
     /** 内存用户表：存放全部 User 对象 */
     private static final List<User> USERS = new ArrayList<>();
-
-    /** 密码最短长度 */
     private static final int MIN_PASSWORD_LENGTH = 6;
-
-    /** 注册时间格式 */
     private static final DateTimeFormatter TIME_FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
 
     public static void main(String[] args) {
@@ -41,16 +35,20 @@ public class SystemMain {
             printMainMenu();
             String choice = scanner.nextLine().trim();
 
-            if ("0".equals(choice)) {
-                System.out.println("已退出系统，再见。");
-                break;
-            }
-            if ("1".equals(choice)) {
-                loggedIn = doLogin(scanner);
-            } else if ("2".equals(choice)) {
-                doRegister(scanner);
-            } else {
-                System.out.println("无效选项，请输入 0、1 或 2。");
+            switch (choice) {
+                case "0":
+                    System.out.println("已退出系统，再见。");
+                    scanner.close();
+                    return;
+                case "1":
+                    loggedIn = doLogin(scanner);
+                    break;
+                case "2":
+                    doRegister(scanner);
+                    break;
+                default:
+                    System.out.println("无效选项，请输入 0、1 或 2。");
+                    break;
             }
         }
 
@@ -122,13 +120,7 @@ public class SystemMain {
 
     // ==================== 校验与查询（只判断，不打印） ====================
 
-    /**
-     * 账号校验。
-     *
-     * @param username    待校验账号
-     * @param checkUnique 注册场景需要查重，登录场景不需要
-     * @return 校验不通过时返回错误描述，通过返回 null
-     */
+    /** 账号校验。*/
     private static String validateUsername(String username, boolean checkUnique) {
         if (username.isEmpty()) {
             return "账号不能为空。";
@@ -139,13 +131,7 @@ public class SystemMain {
         return null;
     }
 
-    /**
-     * 密码合法性校验。
-     *
-     * @param password      待校验密码
-     * @param checkStrength 注册场景校验长度，登录场景只校验非空
-     * @return 校验不通过时返回错误描述，通过返回 null
-     */
+    /**密码合法性校验。*/
     private static String validatePassword(String password, boolean checkStrength) {
         if (password.isEmpty()) {
             return "密码不能为空。";

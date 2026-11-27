@@ -12,10 +12,10 @@ import java.util.List;
 
 /**
  * 资源业务测试（V2.1）。
- *
+ * <p>
  * 与 V2.0 相比业务规则没变，变的是返回形态：所有方法统一返回 Result，
  * 越权与查找失败都不再以异常形式穿过业务层。
- * 测试的重点因此从「抛哪个异常」转为「失败是否被转成可读提示、成功是否带数据」。
+ * 测试的重点因此从「抛哪个异常」转为「失败是否转换为可读提示、成功是否带数据」。
  */
 public class ResourceManagerTest {
 
@@ -54,9 +54,7 @@ public class ResourceManagerTest {
             Assert.equals(1, result.getData().size(), "两条资源中只有一条可预约");
         });
 
-        runner.run("管理员列表返回全部资源", () -> {
-            Assert.equals(2, managerWithSeeds().listFor(admin()).getData().size(), "管理员应看到两条");
-        });
+        runner.run("管理员列表返回全部资源", () -> Assert.equals(2, managerWithSeeds().listFor(admin()).getData().size(), "管理员应看到两条"));
 
         runner.run("学生查占用资源返回失败", () -> {
             Result<CampusResource> result = managerWithSeeds().findById(student(), "R002");

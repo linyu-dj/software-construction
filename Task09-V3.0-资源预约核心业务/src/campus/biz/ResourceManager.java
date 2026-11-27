@@ -17,10 +17,10 @@ import java.util.List;
 
 /**
  * 资源业务类（V3.0），承担 GRASP 控制器职责。
- *
+ * <p>
  * V2.2 的查询写法保留；这一轮多了预约联动，所以构造器多拿一个 ReserveStore。
  * 删除资源前要问一句「有没有已通过的预约」，这个判断需要预约数据。
- *
+ * <p>
  * 跨域依赖说明：资源业务直接依赖预约存储。本阶段尚未建立 service 层，两个
  * 业务类只能互持对方的存储；任务 10 以三层架构替换该依赖，属于已记录的设计债。
  */
@@ -54,7 +54,7 @@ public class ResourceManager {
 
     /**
      * 查询资源列表：管理员看全部，学生只看可预约的。
-     *
+     * <p>
      * 旧写法（V2.1）：new ArrayList 后 for 循环逐条判断状态再 add。
      * 现在筛选交给 ResourceStore，业务层只决定「用哪个条件」。
      */
@@ -87,10 +87,10 @@ public class ResourceManager {
 
     /**
      * 按编号查询。
-     *
+     * <p>
      * Optional 链：findById 找不到时 orElseThrow 抛 ResourceNotFoundException，
      * 抛出的异常被下面的 catch 转成 Result.fail。整条链上没有 null 被直接使用。
-     *
+     * <p>
      * 学生查非可预约资源时同样抛出「未找到可预约资源」——不透露资源是否存在。
      */
     public Result<CampusResource> findById(User operator, String id) {
@@ -144,7 +144,9 @@ public class ResourceManager {
                 throw new BusinessException("资源 " + trimmedId
                         + " 存在已通过（PASS）的预约记录，禁止删除。请先处理该预约。");
             }
-            store.removeById(trimmedId);
+            if (!store.removeById(trimmedId)) {
+                throw new ResourceNotFoundException("未找到编号为 " + trimmedId + " 的资源。");
+            }
             FileUtil.saveResources(store.snapshot());
             return Result.success("删除成功：" + trimmedId + " 已从资源列表中移除。");
         } catch (BusinessException e) {

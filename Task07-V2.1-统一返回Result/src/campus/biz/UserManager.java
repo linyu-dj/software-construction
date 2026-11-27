@@ -14,10 +14,10 @@ import campus.common.Roles;
 
 /**
  * 用户业务类（V2.1）。
- *
+ * <p>
  * 从 SystemMain 搬到这里的理由：注册和登录是业务，不是界面动作。
  * 搬走之后主类只剩下「读输入 → 调方法 → 打印 Result」。
- *
+ * <p>
  * 返回值约定：全部返回 Result，不再出现 boolean、User 或 null。
  * 业务规则失败在方法内部捕获并转成 Result.fail，界面层不用再关心异常类型；
  * IO 这类系统故障仍然向上抛，由入口统一提示。

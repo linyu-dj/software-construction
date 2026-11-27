@@ -3,15 +3,16 @@ package campus.store;
 import campus.entity.CampusResource;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.Collections;
 import java.util.List;
 
 /**
  * 内存资源存储（信息专家）。
- *
+ * <p>
  * 与 UserStore 同一套路：集合在谁手里，查询与编号生成就归谁，
  * 业务层不用自己遍历，也不关心数据从哪来。
- *
+ * <p>
  * V2.0 里 findById 仍然返回可能为 null 的对象，任务 8 会改成 Optional，
  * 这正好能对比两种写法。
  */
@@ -66,7 +67,7 @@ public class ResourceStore {
     /** 全部资源，按编号升序 */
     public List<CampusResource> findAllSortedById() {
         List<CampusResource> copy = new ArrayList<>(resources);
-        copy.sort((a, b) -> a.getId().compareTo(b.getId()));
+        copy.sort(Comparator.comparing(CampusResource::getId));
         return copy;
     }
 

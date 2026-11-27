@@ -7,10 +7,8 @@ import campus.store.UserStore;
 
 /**
  * 参数校验器。
- *
  * 从 SystemMain 里抽出来的原因：校验规则是业务规则，不是流程控制。
  * 抽出来之后 SystemMain 只剩「读输入 → 调校验 → 组装对象 → 落盘」四步编排。
- *
  * 约定：方法名用 require 开头，失败即抛异常，成功静默返回。
  * 这样调用方不用判断返回值，「校验不过就停下」由异常保证。
  */
@@ -28,7 +26,6 @@ public final class Validator {
 
     /**
      * 账号校验：空值、非法字符、重复各抛对应异常。
-     *
      * @param store         用户数据持有者，查重时需要
      * @param requireUnique 注册场景为 true；登录只校验非空，传 false
      */
@@ -46,7 +43,6 @@ public final class Validator {
 
     /**
      * 密码校验：空值抛参数为空；长度不足抛业务异常（规则未细分到独立子类时先用父类）。
-     *
      * @param requireStrength 注册场景为 true；登录只校验非空，传 false
      */
     public static void requireValidPassword(String password, boolean requireStrength) {

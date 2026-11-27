@@ -4,7 +4,7 @@ import campus.entity.User;
 
 /**
  * User 实体单元测试（V1.2）。
- *
+ * <p>
  * 这一轮 User 只有字段与访问方法，测的重点是「对象的契约」：
  * 构造完成后字段齐全、setter 只改目标字段、toString 能反映真实数据。
  * 契约稳定，后面几轮给 User 加 equals/hashCode、加角色常量时才不会牵动调用方。

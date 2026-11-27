@@ -14,7 +14,7 @@ import java.util.List;
 
 /**
  * 资源业务测试（V2.0）。
- *
+ * <p>
  * 本轮权限是第一道门（菜单），业务方法里的 requireAdmin 是第二道门。
  * 测试绕过菜单直接调用业务方法，验证「即使界面放过，业务层也不会执行越权操作」——
  * 这正是把权限放进业务层的意义：约束不依赖某一个调用入口。
@@ -70,9 +70,7 @@ public class ResourceManagerTest {
             Assert.equals(ResourceStatus.AVAILABLE, list.get(0).getStatus(), "列表内状态应为可预约");
         });
 
-        runner.run("管理员列表包含全部资源", () -> {
-            Assert.equals(3, managerWithSeeds().listFor(admin()).size(), "管理员应看到三条");
-        });
+        runner.run("管理员列表包含全部资源", () -> Assert.equals(3, managerWithSeeds().listFor(admin()).size(), "管理员应看到三条"));
 
         runner.run("学生查占用资源得到未找到提示", () -> {
             try {
@@ -83,9 +81,7 @@ public class ResourceManagerTest {
             }
         });
 
-        runner.run("管理员可查占用资源", () -> {
-            Assert.equals("302 实验室", managerWithSeeds().findById(admin(), "R002").getName(), "管理员应能查到");
-        });
+        runner.run("管理员可查占用资源", () -> Assert.equals("302 实验室", managerWithSeeds().findById(admin(), "R002").getName(), "管理员应能查到"));
 
         runner.run("查询不存在的编号抛出未找到异常", () -> {
             try {

@@ -2,10 +2,10 @@ package campus.entity;
 
 /**
  * 资源状态。
- *
+ * <p>
  * 任务书规定只有三种取值，属于封闭集合，用枚举比字符串安全：
  * 拼错、传进非法值都会在编译期或解析处被挡住，不会等到运行时才发现。
- *
+ * <p>
  * 落盘时用 name()（AVAILABLE / OCCUPIED / DISABLED），显示时用中文标签。
  */
 public enum ResourceStatus {

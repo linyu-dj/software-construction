@@ -9,7 +9,7 @@ import java.util.Optional;
 
 /**
  * 资源查询测试（V2.2）。
- *
+ * <p>
  * 这一轮把查询改成 Stream 与 Optional。测试要证明两件事：
  * 返回 Optional 的方法在「找不到」时不可能是 null；组合查询的条件语义
  * 与旧版逐条循环一致（状态为空表示不限、关键词为空表示不限）。
@@ -32,13 +32,9 @@ public class ResourceStoreTest {
             Assert.equals("302 实验室", found.get().getName(), "对象应正确");
         });
 
-        runner.run("按编号查找未命中返回空 Optional", () -> {
-            Assert.isFalse(seeded().findById("R999").isPresent(), "不存在编号应为空");
-        });
+        runner.run("按编号查找未命中返回空 Optional", () -> Assert.isFalse(seeded().findById("R999").isPresent(), "不存在编号应为空"));
 
-        runner.run("编号为 null 时返回空 Optional 而非抛异常", () -> {
-            Assert.isFalse(seeded().findById(null).isPresent(), "null 编号应安全返回空值");
-        });
+        runner.run("编号为 null 时返回空 Optional 而非抛异常", () -> Assert.isFalse(seeded().findById(null).isPresent(), "null 编号应安全返回空值"));
 
         runner.run("按状态筛选只返回匹配项且编号升序", () -> {
             List<CampusResource> available = seeded().findByStatus(ResourceStatus.AVAILABLE);
@@ -53,9 +49,7 @@ public class ResourceStoreTest {
             Assert.equals("R005", matched.get(0).getId(), "命中的应是投影仪");
         });
 
-        runner.run("名称查询自动去首尾空格", () -> {
-            Assert.equals(1, seeded().findByNameKeyword("  投影仪 A  ").size(), "空格不应影响命中");
-        });
+        runner.run("名称查询自动去首尾空格", () -> Assert.equals(1, seeded().findByNameKeyword("  投影仪 A  ").size(), "空格不应影响命中"));
 
         runner.run("关键词为空时返回全部", () -> {
             Assert.equals(4, seeded().findByNameKeyword(null).size(), "null 关键词视为不限");
@@ -68,17 +62,11 @@ public class ResourceStoreTest {
             Assert.equals("R001", result.get(0).getId(), "应按编号升序");
         });
 
-        runner.run("组合查询状态为空表示不限", () -> {
-            Assert.equals(3, seeded().search(null, "室").size(), "名称含室的三条均应返回");
-        });
+        runner.run("组合查询状态为空表示不限", () -> Assert.equals(3, seeded().search(null, "室").size(), "名称含室的三条均应返回"));
 
-        runner.run("组合查询关键词为空表示不限", () -> {
-            Assert.equals(2, seeded().search(ResourceStatus.AVAILABLE, "").size(), "可预约两条均应返回");
-        });
+        runner.run("组合查询关键词为空表示不限", () -> Assert.equals(2, seeded().search(ResourceStatus.AVAILABLE, "").size(), "可预约两条均应返回"));
 
-        runner.run("两个条件都为空时返回全部", () -> {
-            Assert.equals(4, seeded().search(null, null).size(), "无条件时应返回四条");
-        });
+        runner.run("两个条件都为空时返回全部", () -> Assert.equals(4, seeded().search(null, null).size(), "无条件时应返回四条"));
 
         runner.run("编号生成不复用已删除的中间编号", () -> {
             ResourceStore store = seeded();

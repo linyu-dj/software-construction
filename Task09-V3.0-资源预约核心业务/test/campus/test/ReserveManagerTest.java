@@ -138,6 +138,31 @@ public class ReserveManagerTest {
             Assert.equals(2, reserveStore.size(), "应新增一条记录");
         });
 
+        runner.run("与待审核预约重叠被拒绝", () -> {
+            ReserveStore reserveStore = new ReserveStore();
+            reserveStore.add(new ReserveRecord("B001", "R001", "other",
+                    LocalDateTime.now(), base(), base().plusHours(2), ReserveStatus.PENDING, ""));
+            ReserveManager manager = new ReserveManager(reserveStore, resourceStore());
+            Result<ReserveRecord> result = manager.submit(student(), "R001",
+                    TimeUtil.format(base().plusHours(1)), TimeUtil.format(base().plusHours(3)), "冲突");
+
+            Assert.isFalse(result.isSuccess(), "待审核重叠也应失败");
+            Assert.contains("时间段冲突", result.getMsg(), "提示应说明冲突");
+        });
+
+        runner.run("审核通过与已通过预约重叠被拒绝", () -> {
+            ReserveStore reserveStore = new ReserveStore();
+            reserveStore.add(new ReserveRecord("B001", "R001", "other", LocalDateTime.now(),
+                    base(), base().plusHours(2), ReserveStatus.PASS, ""));
+            reserveStore.add(new ReserveRecord("B002", "R001", "student", LocalDateTime.now(),
+                    base().plusHours(1), base().plusHours(3), ReserveStatus.PENDING, ""));
+            ReserveManager manager = new ReserveManager(reserveStore, resourceStore());
+            Result<Void> result = manager.audit(admin(), "B002", true);
+
+            Assert.isFalse(result.isSuccess(), "重叠时审核不应通过");
+            Assert.contains("时间段冲突", result.getMsg(), "提示应说明冲突");
+        });
+
         runner.run("我的预约只含本人记录", () -> {
             ReserveStore reserveStore = new ReserveStore();
             ReserveManager manager = new ReserveManager(reserveStore, resourceStore());
@@ -188,13 +213,13 @@ public class ReserveManagerTest {
             reserveStore.add(new ReserveRecord("B001", "R001", "student", LocalDateTime.now(),
                     base(), base().plusHours(1), ReserveStatus.PASS, ""));
             ResourceStore resources = resourceStore();
-            resources.findById("R001").get().setStatus(ResourceStatus.OCCUPIED);
+            resources.findById("R001").orElseThrow(() -> new IllegalStateException("测试数据缺少 " + "R001")).setStatus(ResourceStatus.OCCUPIED);
             ReserveManager manager = new ReserveManager(reserveStore, resources);
 
             Result<Void> result = manager.cancel(student(), "B001");
             Assert.isTrue(result.isSuccess(), "取消应成功");
-            Assert.equals("CANCEL", reserveStore.findById("B001").get().getStatus().name(), "状态应为已取消");
-            Assert.equals("AVAILABLE", resources.findById("R001").get().getStatus().name(), "资源应恢复可预约");
+            Assert.equals("CANCEL", reserveStore.findById("B001").orElseThrow(() -> new IllegalStateException("测试数据缺少 " + "B001")).getStatus().name(), "状态应为已取消");
+            Assert.equals("AVAILABLE", resources.findById("R001").orElseThrow(() -> new IllegalStateException("测试数据缺少 " + "R001")).getStatus().name(), "资源应恢复可预约");
         });
 
         runner.run("审核通过置资源为占用", () -> {
@@ -205,7 +230,7 @@ public class ReserveManagerTest {
 
             Result<Void> result = manager.audit(admin(), "B001", true);
             Assert.isTrue(result.isSuccess(), "审核通过应成功");
-            Assert.equals("PASS", reserveStore.findById("B001").get().getStatus().name(), "记录应为已通过");
+            Assert.equals("PASS", reserveStore.findById("B001").orElseThrow(() -> new IllegalStateException("测试数据缺少 " + "B001")).getStatus().name(), "记录应为已通过");
         });
 
         runner.run("审核驳回不动资源状态", () -> {
@@ -217,8 +242,8 @@ public class ReserveManagerTest {
 
             Result<Void> result = manager.audit(admin(), "B001", false);
             Assert.isTrue(result.isSuccess(), "驳回应成功");
-            Assert.equals("REJECT", reserveStore.findById("B001").get().getStatus().name(), "记录应为已驳回");
-            Assert.equals("AVAILABLE", resources.findById("R001").get().getStatus().name(), "资源状态不应变化");
+            Assert.equals("REJECT", reserveStore.findById("B001").orElseThrow(() -> new IllegalStateException("测试数据缺少 " + "B001")).getStatus().name(), "记录应为已驳回");
+            Assert.equals("AVAILABLE", resources.findById("R001").orElseThrow(() -> new IllegalStateException("测试数据缺少 " + "R001")).getStatus().name(), "资源状态不应变化");
         });
 
         runner.run("已审核的记录不能再次审核", () -> {

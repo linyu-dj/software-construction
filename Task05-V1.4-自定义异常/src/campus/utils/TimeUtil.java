@@ -5,7 +5,7 @@ import java.time.format.DateTimeFormatter;
 
 /**
  * 时间工具类。
- *
+ * <p>
  * 把注册时间的格式串收在一处：调用方写 TimeUtil.now() 即可，
  * 不需要知道具体格式，也就不会出现两处 pattern 不一致的问题。
  */
@@ -23,3 +23,4 @@ public final class TimeUtil {
         return LocalDateTime.now().format(FORMATTER);
     }
 }
+

@@ -4,13 +4,14 @@ import java.time.LocalDateTime;
 
 /**
  * 预约记录实体。
- *
+ * <p>
  * 只承载数据：字段、构造器、get/set、toString。
  * 「能不能约、能不能审」这些判断全部放在业务层，实体不写业务逻辑。
- *
+ * <p>
  * 时间统一用 LocalDateTime，而不是字符串：
  * 字符串没法比较大小，冲突校验要一直解析来解析去；用时间类型后比较就是 isBefore / isAfter。
  */
+@SuppressWarnings("unused")
 public class ReserveRecord {
 
     /** 预约记录编号，全局唯一，格式 B001 */

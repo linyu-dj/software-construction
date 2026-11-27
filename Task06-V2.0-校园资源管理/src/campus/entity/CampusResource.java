@@ -2,17 +2,15 @@ package campus.entity;
 
 /**
  * V2.0 校园资源实体。
- *
  * 只承载数据：编号、名称、类型、状态、位置、描述。
- * 不做「能不能被学生查看」「能不能删除」这类判断——那是业务层的责任，
- * 实体一旦开始判断权限，就再也说不清它的边界在哪。
  */
+@SuppressWarnings("unused")
 public class CampusResource {
 
-    /** 资源唯一编号，由存储层统一生成，例如 R001 */
+    /** 资源唯一编号*/
     private String id;
 
-    /** 资源名称，例如「一号会议室」 */
+    /** 资源名称 */
     private String name;
 
     /** 资源类型：教室 / 实验室 / 设备 / 场地 */
@@ -31,7 +29,7 @@ public class CampusResource {
     public CampusResource() {
     }
 
-    /** 全参构造：新增资源时一次性组装完整对象 */
+    /** 全参构造*/
     public CampusResource(String id, String name, String type, ResourceStatus status,
                           String location, String description) {
         this.id = id;

@@ -14,19 +14,15 @@ import java.util.Scanner;
 
 /**
  * V1.4 自定义异常 —— 业务失败改用异常表达，入口统一捕获并输出中文提示。
- *
- * 本版本改动（功能定稿）：
- * 1. 新增 campus.exception.BusinessException 作为统一父类（继承 RuntimeException）
- * 2. 新增四个子异常：用户已存在、用户不存在、密码错误、参数为空
- * 3. 校验方法与登录流程改为主动抛出异常，不再返回错误字符串
- * 4. main 的菜单循环统一捕获，只打印 message，不调用 printStackTrace
- *
- * 定稿后的工程加固（tag v1.4.1）：
- * 1. 用户集合从本类抽出为 campus.store.UserStore（信息专家），本类不再直接操作 List
- * 2. 校验规则抽出为 campus.utils.Validator，本类只负责流程编排
- * 3. 角色、密码长度、菜单选项等字面量收敛为常量，消除魔法值
- * 4. FileUtil 不再吞 IO 异常，改为抛出由入口兜底；本类不再打印文件路径细节
- * 5. 本类职责收敛为：读输入 → 调校验 → 组装对象 → 落盘 → 展示
+ * 新增 campus.exception.BusinessException 作为统一父类（继承 RuntimeException）
+ * 新增四个子异常：用户已存在、用户不存在、密码错误、参数为空
+ * 校验方法与登录流程改为主动抛出异常，不再返回错误字符串
+ * main 的菜单循环统一捕获，只打印 message，不调用 printStackTrace
+ * 用户集合从本类抽出为 campus.store.UserStore（信息专家），本类不再直接操作 List
+ * 校验规则抽出为 campus.utils.Validator，本类只负责流程编排
+ * 角色、密码长度、菜单选项等字面量收敛为常量
+ * FileUtil 不再吞 IO 异常，改为抛出由入口兜底；本类不再打印文件路径细节
+ * 本类职责收敛为：读输入 → 调校验 → 组装对象 → 落盘 → 展示
  */
 public class SystemMain {
 
@@ -111,7 +107,8 @@ public class SystemMain {
     /** 选项分发。返回 true 表示本轮已登录成功，主循环据此结束 */
     private static boolean dispatch(String choice, Scanner scanner) {
         if (CHOICE_LOGIN.equals(choice)) {
-            return login(scanner);
+            login(scanner);
+            return true;
         }
         if (CHOICE_REGISTER.equals(choice)) {
             register(scanner);
@@ -124,7 +121,7 @@ public class SystemMain {
     // ==================== 业务流程 ====================
 
     /** 登录：校验 → 查用户 → 比对密码 → 展示身份。失败路径全部抛异常 */
-    private static boolean login(Scanner scanner) {
+    private static void login(Scanner scanner) {
         printSection("用户登录");
         String username = readLine(scanner, "账号：");
         String password = readLine(scanner, "密码：");
@@ -141,7 +138,6 @@ public class SystemMain {
         }
 
         printWelcome(user);
-        return true;
     }
 
     /** 注册：校验 → 组装对象 → 进内存 → 追加落盘 */

@@ -16,10 +16,10 @@ import java.util.List;
 
 /**
  * 资源业务类（V2.2）。
- *
+ * <p>
  * 这一轮只改查询：列表筛选、名称模糊查询、按编号查找全部换成 Stream + Optional。
  * 新增、修改、删除的业务逻辑与持久化时机没有动，权限规则也没动。
- *
+ * <p>
  * Optional 的用法集中在这里：store 返回 Optional，业务层用 orElseThrow 把「找不到」
  * 转成一句中文提示，再用 Result.fail 交出去——这样就不会出现 null 对象被直接取属性的情况。
  */
@@ -51,7 +51,7 @@ public class ResourceManager {
 
     /**
      * 查询资源列表：管理员看全部，学生只看可预约的。
-     *
+     * <p>
      * 旧写法（V2.1）：new ArrayList 后 for 循环逐条判断状态再 add。
      * 现在筛选交给 ResourceStore，业务层只决定「用哪个条件」。
      */
@@ -84,10 +84,10 @@ public class ResourceManager {
 
     /**
      * 按编号查询。
-     *
+     * <p>
      * Optional 链：findById 找不到时 orElseThrow 抛 ResourceNotFoundException，
      * 抛出的异常被下面的 catch 转成 Result.fail。整条链上没有 null 被直接使用。
-     *
+     * <p>
      * 学生查非可预约资源时同样抛出「未找到可预约资源」——不透露资源是否存在。
      */
     public Result<CampusResource> findById(User operator, String id) {
@@ -149,6 +149,7 @@ public class ResourceManager {
      * 判断资源是否有预约记录。
      * V2.0 起先留成钩子返回 false；任务 9 会替换为真实查询，不动调用点。
      */
+    @SuppressWarnings({"unused", "SameReturnValue"})
     private boolean hasBookingRecord(String resourceId) {
         return false;
     }

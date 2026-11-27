@@ -11,13 +11,11 @@ import java.util.Scanner;
 
 /**
  * V1.3 IO 文件持久化 —— 用户数据落到 user.txt，重启后自动加载。
- *
  * 本版本改动：
  * 1. 新增 campus.utils.FileUtil，封装文件创建、读取、覆盖写入、追加写入
  * 2. 启动时加载 user.txt 到内存集合；文件为空则写入两个演示账号
  * 3. 注册成功后立即追加落盘，不再依赖程序退出时的统一保存
  * 4. 用户名禁止包含竖线分隔符，避免写入文件后行格式被破坏
- *
  * 版本约束：本阶段仍用字符串提示错误，自定义异常由 V1.4 引入。
  */
 public class SystemMain {
@@ -40,16 +38,20 @@ public class SystemMain {
             printMainMenu();
             String choice = scanner.nextLine().trim();
 
-            if ("0".equals(choice)) {
-                System.out.println("已退出系统，再见。");
-                break;
-            }
-            if ("1".equals(choice)) {
-                loggedIn = doLogin(scanner);
-            } else if ("2".equals(choice)) {
-                doRegister(scanner);
-            } else {
-                System.out.println("无效选项，请输入 0、1 或 2。");
+            switch (choice) {
+                case "0":
+                    System.out.println("已退出系统，再见。");
+                    scanner.close();
+                    return;
+                case "1":
+                    loggedIn = doLogin(scanner);
+                    break;
+                case "2":
+                    doRegister(scanner);
+                    break;
+                default:
+                    System.out.println("无效选项，请输入 0、1 或 2。");
+                    break;
             }
         }
 
@@ -136,13 +138,7 @@ public class SystemMain {
 
     // ==================== 校验与查询 ====================
 
-    /**
-     * 账号校验。
-     *
-     * @param username    待校验账号
-     * @param checkUnique 注册场景需要查重，登录场景不需要
-     * @return 校验不通过时返回错误描述，通过返回 null
-     */
+    /**账号校验。*/
     private static String validateUsername(String username, boolean checkUnique) {
         if (username.isEmpty()) {
             return "账号不能为空。";

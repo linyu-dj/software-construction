@@ -6,10 +6,10 @@ import campus.entity.ReserveStatus;
 import campus.entity.ResourceStatus;
 import campus.entity.User;
 
+import java.nio.file.Files;
 import java.io.BufferedReader;
 import java.io.BufferedWriter;
 import java.io.File;
-import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStreamReader;
@@ -17,15 +17,16 @@ import java.io.OutputStreamWriter;
 import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDateTime;
+import java.util.regex.Pattern;
 import java.util.ArrayList;
 import java.util.List;
 
 /**
  * 数据文件工具类：用户、资源、预约三套读写。
- *
+ * <p>
  * 职责边界：只负责「文件与对象列表之间的转换」，不判断业务规则、不打印业务提示。
  * 异常策略：IO 失败属于系统故障，统一包装成 UncheckedIOException 抛出，由入口兜底。
- *
+ * <p>
  * 文件格式：
  * user.txt      username|password|role|registerTime
  * resource.txt  id|name|type|status|location|description
@@ -62,7 +63,7 @@ public class FileUtil {
 
     /**
      * 用户文件不存在时创建空文件。
-     *
+     * <p>
      * @return true 表示本次新建了文件
      */
     public static boolean ensureUserFile() {
@@ -132,7 +133,7 @@ public class FileUtil {
         return ensureFile(RESOURCE_FILE, "创建资源数据文件失败");
     }
 
-    /** 从文件加载全部资源，状态非法或字段不足的行跳过 */
+    /** 从文件加载全部资源，遇到状态非法或字段不足的行时跳过该行 */
     public static List<CampusResource> loadResources() {
         List<CampusResource> resources = new ArrayList<>();
         File file = new File(RESOURCE_FILE);
@@ -201,7 +202,7 @@ public class FileUtil {
         return ensureFile(RESERVE_FILE, "创建预约数据文件失败");
     }
 
-    /** 从文件加载全部预约记录，时间解析失败或字段不足的行跳过 */
+    /** 从文件加载全部预约记录，遇到时间解析失败或字段不足的行时跳过该行 */
     public static List<ReserveRecord> loadReserves() {
         List<ReserveRecord> records = new ArrayList<>();
         File file = new File(RESERVE_FILE);
@@ -284,7 +285,7 @@ public class FileUtil {
 
     private static BufferedReader openReader(File file) throws IOException {
         return new BufferedReader(
-                new InputStreamReader(new FileInputStream(file), StandardCharsets.UTF_8));
+                new InputStreamReader(Files.newInputStream(file.toPath()), StandardCharsets.UTF_8));
     }
 
     private static BufferedWriter openWriter(String fileName, boolean append) throws IOException {
@@ -301,7 +302,7 @@ public class FileUtil {
         if (trimmed.isEmpty()) {
             return null;
         }
-        String[] parts = trimmed.split("\\" + SEPARATOR, -1);
+        String[] parts = trimmed.split(Pattern.quote(SEPARATOR), -1);
         if (parts.length < expectedFieldCount) {
             return null;
         }

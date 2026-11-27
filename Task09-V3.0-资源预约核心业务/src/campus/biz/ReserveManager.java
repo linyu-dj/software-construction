@@ -26,14 +26,14 @@ import java.util.stream.Collectors;
 
 /**
  * 预约业务类（V3.0），承担 GRASP 控制器职责，并协调两条业务线的状态。
- *
+ * <p>
  * 这一轮系统第一次出现「两条业务线互相影响」：审核通过要改资源状态，
  * 取消已通过的预约要把资源放回来，删除资源要先看有没有已通过的预约。
- *
+ * <p>
  * 当前这些联动集中于同一个类，ResourceManager 也直接持有 ReserveStore。
  * 该跨域耦合是本阶段的有意设计债：任务 10 分层时替换为服务层调用。
  * 提前拆分会使下一轮失去可分析的具体问题，因此此处保留。
- *
+ * <p>
  * 方法契约：全部返回 Result；业务校验失败抛自定义异常，方法内部捕获后转成
  * Result.fail。异常保证「不满足即中止」，Result 负责向视图层交付可读结论。
  */
@@ -51,7 +51,7 @@ public class ReserveManager {
 
     /**
      * 提交预约申请。
-     *
+     * <p>
      * 校验顺序很重要：先时间格式与前后关系，再资源状态，最后时间冲突。
      * 顺序不对会出现「资源不可约」和「时间填错了」同时成立时先报哪个的问题，
      * 现在的顺序让用户先看到最容易改的错误。
@@ -73,7 +73,7 @@ public class ReserveManager {
                 throw new BusinessException("资源 " + resource.getId() + " 当前状态为「"
                         + resource.getStatus().getLabel() + "」，不可预约。");
             }
-            requireNoTimeConflict(resource.getId(), startTime, endTime);
+            requireNoTimeConflict(resource.getId(), startTime, endTime, null);
 
             ReserveRecord record = new ReserveRecord(
                     reserveStore.nextId(), resource.getId(), applicant.getUsername(),
@@ -166,6 +166,8 @@ public class ReserveManager {
             }
 
             if (approve) {
+                requireNoTimeConflict(record.getResourceId(), record.getReserveStartTime(),
+                        record.getReserveEndTime(), record.getRecordId());
                 CampusResource resource = resourceStore.findById(record.getResourceId())
                         .orElseThrow(() -> new ResourceNotFoundException(
                                 "预约关联的资源 " + record.getResourceId() + " 已不存在，无法通过。"));
@@ -207,7 +209,7 @@ public class ReserveManager {
         LocalDateTime parsed = TimeUtil.parse(text);
         if (parsed == null) {
             throw new BusinessException(label + "格式不正确，请按 "
-                    + TimeUtil.inputPatternHint() + " 填写，例如 2026-11-20 14:00。");
+                    + TimeUtil.INPUT_PATTERN_HINT + " 填写，例如 2026-11-20 14:00。");
         }
         return parsed;
     }
@@ -223,13 +225,20 @@ public class ReserveManager {
     }
 
     /**
-     * 冲突校验：同一资源下，已通过（PASS）的预约与本段时间重叠则禁止提交。
+     * 冲突校验：同一资源下，待审核（PENDING）与已通过（PASS）的预约都算占用，
+     * 本段时间与之重叠则禁止提交或审核通过。已驳回、已取消的记录不占时段。
      * 边界相接不算冲突——8:00-10:00 与 10:00-12:00 可以并存。
+     * excludeRecordId 用于审核时排除记录自身，避免与自己比较。
      */
-    private void requireNoTimeConflict(String resourceId, LocalDateTime startTime, LocalDateTime endTime) {
+    private void requireNoTimeConflict(String resourceId, LocalDateTime startTime,
+                                      LocalDateTime endTime, String excludeRecordId) {
         List<ReserveRecord> existing = reserveStore.findByResource(resourceId);
         for (ReserveRecord record : existing) {
-            if (record.getStatus() != ReserveStatus.PASS) {
+            if (record.getStatus() == ReserveStatus.REJECT
+                    || record.getStatus() == ReserveStatus.CANCEL) {
+                continue;
+            }
+            if (record.getRecordId().equals(excludeRecordId)) {
                 continue;
             }
             boolean overlaps = record.getReserveStartTime().isBefore(endTime)
@@ -238,12 +247,13 @@ public class ReserveManager {
                 throw new TimeConflictException("资源 " + resourceId + " 在 "
                         + TimeUtil.formatShort(record.getReserveStartTime()) + " 至 "
                         + TimeUtil.formatShort(record.getReserveEndTime())
-                        + " 已有通过的预约（" + record.getRecordId() + "），时间段冲突。");
+                        + " 已有" + record.getStatus().getLabel() + "的预约（"
+                        + record.getRecordId() + "），时间段冲突。");
             }
         }
     }
 
-    /** 已通过的预约被取消后，把资源放回可预约；资源已不存在则跳过 */
+    /** 已通过的预约被取消后，让资源恢复为可预约；资源已不存在则跳过 */
     private void restoreResource(String resourceId) {
         resourceStore.findById(resourceId).ifPresent(resource -> {
             if (resource.getStatus() == ResourceStatus.OCCUPIED) {

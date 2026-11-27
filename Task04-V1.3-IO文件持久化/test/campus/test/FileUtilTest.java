@@ -3,19 +3,20 @@ package campus.test;
 import campus.entity.User;
 import campus.utils.FileUtil;
 
+import java.nio.file.Files;
+import java.nio.file.Paths;
 import java.io.File;
 import java.io.OutputStreamWriter;
-import java.io.FileOutputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 
 /**
  * 持久化单元测试（V1.3）。
- *
+ * <p>
  * 测的是「对象列表 ↔ 文本行」这一层等价关系：写进去的字段，读回来必须一字不差；
  * 脏行不能让整次加载失败，只能被跳过。
- *
+ * <p>
  * 用例都在 testtmp 目录里跑（由 test.bat 切换工作目录），
  * 目的是让测试产生的 user.txt 与演示数据隔离——测试代码不应该修改被测系统的运行数据。
  */
@@ -23,14 +24,15 @@ public class FileUtilTest {
 
     private static void deleteUserFile() {
         File file = new File(FileUtil.USER_FILE);
-        if (file.exists()) {
-            file.delete();
+        if (file.exists() && !file.delete()) {
+            throw new IllegalStateException("测试数据文件无法删除：" + file.getAbsolutePath());
         }
     }
 
-    private static void writeRawFile(String content) throws Exception {
+    private static void writeRawFile() throws Exception {
+        String content = "broken|line\r\nalice|123456|student|2026-11-12 10:00:00\r\n";
         try (OutputStreamWriter writer = new OutputStreamWriter(
-                new FileOutputStream(FileUtil.USER_FILE), StandardCharsets.UTF_8)) {
+                Files.newOutputStream(Paths.get(FileUtil.USER_FILE)), StandardCharsets.UTF_8)) {
             writer.write(content);
         }
     }
@@ -74,7 +76,7 @@ public class FileUtilTest {
         runner.run("字段不足的脏行被跳过", () -> {
             try {
                 deleteUserFile();
-                writeRawFile("broken|line\r\nalice|123456|student|2026-11-12 10:00:00\r\n");
+                writeRawFile();
                 List<User> loaded = FileUtil.loadUsers();
                 Assert.equals(1, loaded.size(), "脏行应被跳过，只留下一条有效记录");
                 Assert.equals("alice", loaded.get(0).getUsername(), "有效记录应保留");

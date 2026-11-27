@@ -13,7 +13,7 @@ import java.util.stream.Collectors;
 
 /**
  * 内存预约存储（信息专家）。
- *
+ * <p>
  * 和 UserStore / ResourceStore 一个思路：集合在谁手里，查询就归谁。
  * 这一轮沿用 V2.2 的函数式写法，筛选、排序全部走 Stream，按编号查找返回 Optional。
  */
@@ -32,6 +32,7 @@ public class ReserveStore {
         }
     }
 
+    @SuppressWarnings("unused")
     public boolean isEmpty() {
         return records.isEmpty();
     }

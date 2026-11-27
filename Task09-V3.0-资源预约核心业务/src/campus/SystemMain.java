@@ -24,10 +24,8 @@ import java.util.Scanner;
 
 /**
  * V3.0 资源预约核心业务。
- *
  * 这一版把整个闭环接起来：
  * 学生登录 → 浏览可预约资源 → 提交预约 → 管理员审核 → 资源状态联动 → 学生可取消。
- *
  * 菜单从"两三个选项"变成"八九个选项"，主类也就跟着长了。
  * 这里刻意没有拆界面层：任务 10 才会做三层架构，现在先让职责混在一起，
  * 好在重构时能说清楚"混在哪、为什么要拆"。
@@ -307,14 +305,15 @@ public class SystemMain {
     private static ResourceStatus readStatus(Scanner scanner) {
         System.out.println("选择状态：[1] 可预约   [2] 占用   [3] 停用");
         String choice = readLine(scanner, "状态序号：");
-        if ("1".equals(choice)) {
-            return ResourceStatus.AVAILABLE;
-        }
-        if ("2".equals(choice)) {
-            return ResourceStatus.OCCUPIED;
-        }
-        if ("3".equals(choice)) {
-            return ResourceStatus.DISABLED;
+        switch (choice) {
+            case "1":
+                return ResourceStatus.AVAILABLE;
+            case "2":
+                return ResourceStatus.OCCUPIED;
+            case "3":
+                return ResourceStatus.DISABLED;
+            default:
+                break;
         }
         System.out.println("操作未完成：状态序号只能是 1、2 或 3。");
         return null;
@@ -356,8 +355,8 @@ public class SystemMain {
         showResourceListQuietly(operator);
 
         String resourceId = readLine(scanner, "请输入要预约的资源编号：");
-        String startText = readLine(scanner, "预约开始时间（" + TimeUtil.inputPatternHint() + "）：");
-        String endText = readLine(scanner, "预约结束时间（" + TimeUtil.inputPatternHint() + "）：");
+        String startText = readLine(scanner, "预约开始时间（" + TimeUtil.INPUT_PATTERN_HINT + "）：");
+        String endText = readLine(scanner, "预约结束时间（" + TimeUtil.INPUT_PATTERN_HINT + "）：");
         String remark = readLine(scanner, "备注（可留空）：");
 
         Result<ReserveRecord> result = RESERVE_MANAGER.submit(operator, resourceId, startText, endText, remark);
@@ -462,11 +461,11 @@ public class SystemMain {
             System.out.println("暂无可展示的资源。");
             return;
         }
-        System.out.println(String.format("%-6s %-14s %-10s %-8s %s",
-                "编号", "名称", "类型", "状态", "位置"));
-        resources.forEach(resource -> System.out.println(String.format("%-6s %-14s %-10s %-8s %s",
+        System.out.printf("%-6s %-14s %-10s %-8s %s%n",
+                "编号", "名称", "类型", "状态", "位置");
+        resources.forEach(resource -> System.out.printf("%-6s %-14s %-10s %-8s %s%n",
                 resource.getId(), resource.getName(), resource.getType(),
-                resource.getStatus().getLabel(), resource.getLocation())));
+                resource.getStatus().getLabel(), resource.getLocation()));
     }
 
     private static void printReserves(List<ReserveRecord> records, String title) {
@@ -476,14 +475,14 @@ public class SystemMain {
             System.out.println("暂无预约记录。");
             return;
         }
-        System.out.println(String.format("%-6s %-6s %-10s %-17s %-17s %-8s %s",
-                "记录号", "资源", "申请人", "开始时间", "结束时间", "状态", "备注"));
-        records.forEach(record -> System.out.println(String.format("%-6s %-6s %-10s %-17s %-17s %-8s %s",
+        System.out.printf("%-6s %-6s %-10s %-17s %-17s %-8s %s%n",
+                "记录号", "资源", "申请人", "开始时间", "结束时间", "状态", "备注");
+        records.forEach(record -> System.out.printf("%-6s %-6s %-10s %-17s %-17s %-8s %s%n",
                 record.getRecordId(), record.getResourceId(), record.getApplicantUsername(),
                 record.getReserveStartTime().format(TABLE_TIME),
                 record.getReserveEndTime().format(TABLE_TIME),
                 record.getStatus().getLabel(),
-                record.getRemark() == null || record.getRemark().isEmpty() ? "-" : record.getRemark())));
+                record.getRemark() == null || record.getRemark().isEmpty() ? "-" : record.getRemark()));
     }
 
     /** Result 的统一打印口：成功打 msg，失败加前缀 */

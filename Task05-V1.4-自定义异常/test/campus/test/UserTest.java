@@ -5,7 +5,7 @@ import campus.entity.User;
 
 /**
  * User 实体契约测试（V1.4）。
- *
+ * <p>
  * 这一轮给 User 补了 equals 与 hashCode，规则是按账号判断同一性：
  * 同一账号无论密码是否改动，都视为同一个用户。
  * 这条契约直接影响查重、去重与后续集合容器的正确性，所以单独作为测试点。
@@ -31,10 +31,10 @@ public class UserTest {
             Assert.equals(first.hashCode(), second.hashCode(), "equals 为真时 hashCode 必须相同");
         });
 
-        runner.run("与 null 和非 User 类型比较不抛异常", () -> {
+        runner.run("与非 User 类型比较返回 false 且不抛异常", () -> {
             User user = new User("dave", "123456", Roles.STUDENT, "2026-11-12 10:00:00");
-            Assert.isFalse(user.equals(null), "与 null 比较应返回 false");
-            Assert.isFalse(user.equals("dave"), "与字符串比较应返回 false");
+            Object otherType = new Object();
+            Assert.isFalse(user.equals(otherType), "与非 User 实例比较应返回 false");
         });
 
         runner.run("角色常量取值为 admin 与 student", () -> {

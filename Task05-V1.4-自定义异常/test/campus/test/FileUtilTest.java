@@ -4,8 +4,9 @@ import campus.common.Roles;
 import campus.entity.User;
 import campus.utils.FileUtil;
 
+import java.nio.file.Files;
+import java.nio.file.Paths;
 import java.io.File;
-import java.io.FileOutputStream;
 import java.io.OutputStreamWriter;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
@@ -13,7 +14,7 @@ import java.util.List;
 
 /**
  * 持久化测试（V1.4）。
- *
+ * <p>
  * 与 V1.3 相比，这一轮的差别在异常策略：IO 故障不再打印后吞掉，
  * 而是包装成 UncheckedIOException 抛出。测试因此除了验证行格式往返，
  * 还验证「加载遇到脏行仍能继续」这条防御式约定。
@@ -22,14 +23,15 @@ public class FileUtilTest {
 
     private static void deleteUserFile() {
         File file = new File(FileUtil.USER_FILE);
-        if (file.exists()) {
-            file.delete();
+        if (file.exists() && !file.delete()) {
+            throw new IllegalStateException("测试数据文件无法删除：" + file.getAbsolutePath());
         }
     }
 
-    private static void writeRawFile(String content) throws Exception {
+    private static void writeRawFile() throws Exception {
+        String content = "broken|line\r\n\r\nalice|123456|student|2026-11-12 10:00:00\r\n";
         try (OutputStreamWriter writer = new OutputStreamWriter(
-                new FileOutputStream(FileUtil.USER_FILE), StandardCharsets.UTF_8)) {
+                Files.newOutputStream(Paths.get(FileUtil.USER_FILE)), StandardCharsets.UTF_8)) {
             writer.write(content);
         }
     }
@@ -70,7 +72,7 @@ public class FileUtilTest {
         runner.run("脏行与空行被跳过", () -> {
             try {
                 deleteUserFile();
-                writeRawFile("broken|line\r\n\r\nalice|123456|student|2026-11-12 10:00:00\r\n");
+                writeRawFile();
                 List<User> loaded = FileUtil.loadUsers();
                 Assert.equals(1, loaded.size(), "只保留一条有效记录");
             } catch (Exception e) {

@@ -6,7 +6,7 @@ import java.time.format.DateTimeParseException;
 
 /**
  * 时间工具类。
- *
+ * <p>
  * 全项目只在这里定义时间格式：
  * 存储与展示统一用 yyyy-MM-dd HH:mm:ss，用户输入允许省略秒（yyyy-MM-dd HH:mm）。
  * 这样界面、文件、日志三处的时间字符串一定长得一样。
@@ -29,6 +29,7 @@ public final class TimeUtil {
     }
 
     /** 当前时间对象 */
+    @SuppressWarnings("unused")
     public static LocalDateTime nowDateTime() {
         return LocalDateTime.now();
     }
@@ -66,7 +67,5 @@ public final class TimeUtil {
     }
 
     /** 用户输入格式说明，界面上直接拼这句话 */
-    public static String inputPatternHint() {
-        return "yyyy-MM-dd HH:mm";
-    }
+    public static final String INPUT_PATTERN_HINT = "yyyy-MM-dd HH:mm";
 }

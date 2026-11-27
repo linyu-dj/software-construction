@@ -4,7 +4,7 @@ import campus.common.Result;
 
 /**
  * 返回结果封装测试（V2.1）。
- *
+ * <p>
  * Result 是一个「值对象」：构造私有、只能由四个工厂方法产生，
  * 成功必然带提示、失败必然无数据。测试把这些约定固定下来，
  * 以后新增工厂方法时才不会破坏调用方对字段含义的假设。
@@ -13,10 +13,10 @@ public class ResultTest {
 
     public static void runAll(TestRunner runner) {
         runner.run("非字符串数据走泛型重载，提示为默认文案", () -> {
-            Result<Integer> result = Result.success(Integer.valueOf(42));
+            Result<Integer> result = Result.success(42);
             Assert.isTrue(result.isSuccess(), "应标记为成功");
             Assert.equals("操作成功", result.getMsg(), "无自定义提示时使用默认文案");
-            Assert.equals(Integer.valueOf(42), result.getData(), "应携带业务数据");
+            Assert.equals(42, result.getData(), "应携带业务数据");
         });
 
         runner.run("字符串实参优先匹配提示重载，不产生歧义编译错误", () -> {
@@ -33,7 +33,7 @@ public class ResultTest {
             Result<Void> result = Result.success("已保存");
             Assert.isTrue(result.isSuccess(), "应标记为成功");
             Assert.equals("已保存", result.getMsg(), "应使用自定义提示");
-            Assert.isTrue(result.getData() == null, "无数据时 data 应为 null");
+            Assert.equals(null, result.getData(), "无数据时 data 应为 null");
         });
 
         runner.run("成功同时指定提示与数据", () -> {

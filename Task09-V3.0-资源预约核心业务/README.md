@@ -151,7 +151,7 @@ if (reserveStore.hasPassReservation(resource.getId())) {
 
 老师要求写单元测试，但课程限定「不引第三方框架」，所以没有用 JUnit，自己写了三样东西：
 
-- `Assert`：`isTrue` / `isFalse` / `equals` / `contains` / `notNull` / `fail`，失败抛 `AssertionError`。
+- `Assert`：`isTrue` / `isFalse` / `equals` / `contains`，失败抛 `AssertionError`。
 - `TestRunner`：`run(名称, Runnable)` 把每条用例包起来，异常记一条 FAIL，最后打印通过数与失败数，有失败就以退出码 1 结束。
 - 三个业务测试类：按「正常路径 + 边界 + 越权 + 错误输入」四类覆盖。
 
@@ -162,17 +162,17 @@ if (reserveStore.hasPassReservation(resource.getId())) {
 [PASS] 与已通过预约重叠被拒绝
 [PASS] 首尾相接不算冲突
 ...
-通过：41    失败：0    合计：41
+通过：43    失败：0    合计：43
 ALL UNIT TESTS PASSED
 ```
 
-41 条用例的分布：
+43 条用例的分布：
 
 | 测试类 | 条数 | 覆盖内容 |
 |---|---|---|
 | `UserManagerTest` | 8 | 注册成功、重复账号、密码过短、账号为空、登录成功、密码错误、账号不存在、按账号查询 |
 | `ResourceManagerTest` | 13 | 学生越权新增/修改、编号顺延、空名称、学生只看可预约、学生查占用资源被拒、状态修改生效、有 PASS 禁止删、有 PENDING 可删、删除不存在、名称模糊查询 |
-| `ReserveManagerTest` | 20 | 时间颠倒、结束早于当前、格式错误、资源不存在、资源不可预约、管理员代提交、提交成功、时段重叠、首尾相接、只查本人、越权取消、驳回后不能取消、取消 PASS 恢复资源、审核通过置占用、驳回不动资源、重复审核、学生审核、条件查询过滤、取消不存在记录 |
+| `ReserveManagerTest` | 22 | 时间颠倒、结束早于当前、格式错误、资源不存在、资源不可预约、管理员代提交、提交成功、时段重叠、首尾相接、只查本人、越权取消、驳回后不能取消、取消 PASS 恢复资源、审核通过置占用、驳回不动资源、重复审核、学生审核、条件查询过滤、取消不存在记录、待审核时段重叠被拒、审核通过前复查冲突 |
 
 两个设计上的注意点：
 
@@ -246,5 +246,5 @@ B003|R002|student|2026-11-13 18:36:56|2026-11-25 14:00:00|2026-11-25 16:00:00|CA
 
 ```
 run.bat     # 编译 + 运行主程序
-test.bat    # 编译 + 跑 41 条单元测试
+test.bat    # 编译 + 跑 43 条单元测试
 ```

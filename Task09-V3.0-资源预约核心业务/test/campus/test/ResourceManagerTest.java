@@ -36,7 +36,9 @@ public class ResourceManagerTest {
         return store;
     }
 
-    private static ReserveRecord passRecord(String recordId, String resourceId) {
+    private static ReserveRecord passRecord() {
+        String recordId = "B001";
+        String resourceId = "R001";
         LocalDateTime start = LocalDateTime.now().plusDays(2);
         return new ReserveRecord(recordId, resourceId, "student", LocalDateTime.now(),
                 start, start.plusHours(2), ReserveStatus.PASS, "");
@@ -125,13 +127,13 @@ public class ResourceManagerTest {
                     "教室", "教学楼 3 层", ResourceStatus.OCCUPIED);
 
             Assert.isTrue(result.isSuccess(), "修改应成功");
-            Assert.equals("OCCUPIED", store.findById("R001").get().getStatus().name(), "状态应变为占用");
+            Assert.equals("OCCUPIED", store.findById("R001").orElseThrow(() -> new IllegalStateException("测试数据缺少 " + "R001")).getStatus().name(), "状态应变为占用");
         });
 
         runner.run("存在已通过预约的资源禁止删除", () -> {
             ResourceStore store = seededStore();
             ReserveStore reserveStore = new ReserveStore();
-            reserveStore.add(passRecord("B001", "R001"));
+            reserveStore.add(passRecord());
             ResourceManager manager = new ResourceManager(store, reserveStore);
             Result<Void> result = manager.delete(admin(), "R001");
 
