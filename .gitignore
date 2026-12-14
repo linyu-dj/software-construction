@@ -31,3 +31,8 @@ testtmp/
 Thumbs.db
 Desktop.ini
 .DS_Store
+
+# ===== 导出与备份产物 =====
+**/statistics_report.csv
+**/report_test.csv
+**/backup/

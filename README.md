@@ -72,3 +72,21 @@ cd software-construction/Task01-V1.0-项目初始化
 ```
 
 用 IDEA 打开该任务文件夹 → 等待自动索引 → 运行 `SystemMain`。
+
+## 图形界面（V6.0）
+
+Task20 起提供 Swing 图形界面，与控制台版本并存、共享同一份数据：
+
+```bash
+cd Task20-V6.0-视图拓展
+java -cp out campus.gui.GuiMain
+```
+
+Windows 下也可直接双击 `gui.bat`。控制台入口仍是 `run.bat`，测试入口是 `test.bat`。
+
+## 结题状态
+
+- 20 个迭代任务全部完成，tag 覆盖 `v1.0` ~ `v6.0`（含 `v1.4.1`），`docs/blog` 共 20 篇开发博客。
+- 最终工程 67 个源文件 + 14 个测试文件，96 条用例全部通过（Task20 口径）。
+- 依赖方向始终单向：`view → controller → service → dao → utils/entity`，`annotation/log` 横切在 controller 外侧。
+- 模式落点：单例、简单工厂、MVC、动态代理、线程池、适配器、装饰器、多存储策略。
