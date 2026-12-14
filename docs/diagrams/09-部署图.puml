@@ -1,0 +1,41 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Microsoft YaHei"
+skinparam shadowing false
+skinparam roundCorner 8
+skinparam dpi 160
+skinparam ArrowColor #4A6FA5
+skinparam nodeBorderColor #5B7DB1
+skinparam nodeBackgroundColor #F7FAFF
+skinparam artifactBorderColor #5B7DB1
+skinparam artifactBackgroundColor #FFFFFF
+skinparam folderBorderColor #9AB0D0
+
+node "学生 / 管理员 PC\nWindows 11" <<device>> as PC {
+  node "JVM 1.8（JDK 8）" <<execution environment>> as JVM {
+    artifact "控制台入口\ncampus.SystemMain\n（run.bat）" as CON
+    artifact "图形入口\ncampus.gui.GuiMain\n（gui.bat）" as GUI
+    artifact "campus 业务与数据访问类\nout/*.class" as APP
+  }
+  folder "本地数据目录" as DATA {
+    artifact "user.txt（4 列）" as F1
+    artifact "resource.txt（6 列）" as F2
+    artifact "reserve.txt（10 列）" as F3
+    artifact "operation_log.txt" as F4
+    artifact "backup/*.txt 或 *.properties" as F5
+  }
+}
+
+node "GitHub Pages" <<device>> as PAGES {
+  artifact "docs/index.html\n20 篇开发博客" as DOCS
+}
+
+CON --> APP
+GUI --> APP
+APP --> F1 : 读写
+APP --> F2 : 读写
+APP --> F3 : 读写
+APP --> F4 : 追加
+APP --> F5 : 备份 / 恢复
+PC ..> PAGES : git push / 浏览器访问
+@enduml

@@ -1,0 +1,54 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Microsoft YaHei"
+skinparam shadowing false
+skinparam roundCorner 6
+skinparam dpi 170
+skinparam ArrowColor #4A6FA5
+skinparam sequenceParticipantBorderColor #5B7DB1
+skinparam sequenceParticipantBackgroundColor #F7FAFF
+skinparam sequenceLifeLineBorderColor #9AB0D0
+skinparam sequenceGroupBackgroundColor #FFF8E1
+skinparam sequenceMessageAlign center
+hide footbox
+
+actor "学生" as S
+participant "StudentView\n控制台视图" as V
+participant "ReserveController\nJDK 动态代理" as P
+participant "ReserveRecordService" as SV
+participant "DAO\nResource / Reserve" as D
+participant "operation_log.txt" as LOG
+
+S -> V : 选择资源，填写起止时间与备注
+V -> P : submit(applicant, resourceId, start, end, remark)
+activate P
+P -> P : 读取 @OperationLog 注解并开始计时
+P -> SV : submit(...)（经实现类转发）
+activate SV
+SV -> SV : requireStudent / requireNonBlank
+SV -> SV : parseTime + requireTimeRange
+SV -> D : findById(resourceId)
+D --> SV : Optional<CampusResource>
+SV -> SV : 资源状态必须为「可预约」
+SV -> D : findByResource(resourceId)
+D --> SV : 该资源的现有预约列表
+SV -> SV : 重叠判定（PENDING / PASS 占用时段）
+
+alt 时间段冲突
+  SV --> P : Result.fail(TimeConflictException)
+else 校验通过
+  SV -> D : nextId() 生成记录编号
+  SV -> D : add(record) + append(record)
+  SV --> P : Result.success(预约记录)
+end
+
+deactivate SV
+P -> LOG : 追加一行「提交预约」日志
+note right of P
+  日志写入失败由 OperationLogger
+  内部吞掉，不影响业务返回值
+end note
+P --> V : Result
+deactivate P
+V -> S : 打印成功提示或失败原因
+@enduml

@@ -1,0 +1,76 @@
+@startuml
+left to right direction
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Microsoft YaHei"
+skinparam shadowing false
+skinparam roundCorner 6
+skinparam dpi 180
+skinparam ArrowColor #4A6FA5
+skinparam actorBorderColor #5B7DB1
+skinparam actorBackgroundColor #FFFFFF
+skinparam usecaseBorderColor #5B7DB1
+skinparam usecaseBackgroundColor #F7FAFF
+skinparam packageBorderColor #9AB0D0
+skinparam packageBackgroundColor #FFFFFF
+skinparam packageFontSize 14
+
+actor "学生" as Student
+actor "管理员" as Admin
+
+rectangle "校园资源预约系统 V6.0" {
+  package "账户" {
+    usecase "注册账号" as UC_REG
+    usecase "登录系统" as UC_LOGIN
+  }
+  package "资源浏览" {
+    usecase "查询全部资源" as UC_LIST
+    usecase "按名称查询资源" as UC_SEARCH
+  }
+  package "预约办理" {
+    usecase "提交预约申请" as UC_SUBMIT
+    usecase "查看我的预约" as UC_MINE
+    usecase "取消预约" as UC_CANCEL
+    usecase "时间冲突校验" as UC_CONFLICT
+  }
+  package "资源管理" {
+    usecase "新增资源" as UC_ADD
+    usecase "修改资源" as UC_EDIT
+    usecase "删除资源" as UC_DEL
+  }
+  package "审核与统计" {
+    usecase "查看待审核预约" as UC_PENDING
+    usecase "审核预约" as UC_AUDIT
+    usecase "状态流转校验" as UC_STATE
+    usecase "查询全部预约" as UC_ALL
+    usecase "条件查询预约" as UC_COND
+    usecase "数据统计报表" as UC_STAT
+    usecase "导出统计报表" as UC_EXPORT
+    usecase "备份与恢复" as UC_BACKUP
+  }
+}
+
+Student --> UC_REG
+Student --> UC_LOGIN
+Student --> UC_LIST
+Student --> UC_SEARCH
+Student --> UC_SUBMIT
+Student --> UC_MINE
+Student --> UC_CANCEL
+
+Admin --> UC_LOGIN
+Admin --> UC_LIST
+Admin --> UC_SEARCH
+Admin --> UC_ADD
+Admin --> UC_EDIT
+Admin --> UC_DEL
+Admin --> UC_PENDING
+Admin --> UC_AUDIT
+Admin --> UC_ALL
+Admin --> UC_COND
+Admin --> UC_STAT
+Admin --> UC_EXPORT
+Admin --> UC_BACKUP
+
+UC_SUBMIT ..> UC_CONFLICT : <<include>>
+UC_AUDIT ..> UC_STATE : <<include>>
+@enduml

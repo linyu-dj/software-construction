@@ -1,0 +1,137 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Microsoft YaHei"
+skinparam shadowing false
+skinparam roundCorner 6
+skinparam dpi 170
+skinparam ArrowColor #4A6FA5
+skinparam classBorderColor #5B7DB1
+skinparam classBackgroundColor #F7FAFF
+skinparam classHeaderBackgroundColor #E8F0FB
+skinparam classFontSize 12
+skinparam classAttributeFontSize 10
+skinparam classAttributeIconSize 0
+skinparam packageBorderColor #9AB0D0
+skinparam packageBackgroundColor #FFFFFF
+skinparam packageFontSize 12
+skinparam nodesep 24
+skinparam linetype ortho
+skinparam ranksep 34
+
+package "视图层 view / gui" {
+  class MainView
+  class AdminView
+  class StudentView
+  class GuiFrame
+}
+
+package "控制层 controller" {
+  class ControllerFactory
+  interface UserController {
+    + login(String, String) : Result
+  }
+  interface ResourceController {
+    + listFor(User) : Result
+    + statusCount(User) : Result
+  }
+  interface ReserveController {
+    + submit(...) : Result
+    + audit(...) : Result
+  }
+  class UserControllerImpl
+  class ResourceControllerImpl
+  class ReserveControllerImpl
+  class OperationLogProxy
+}
+
+package "业务层 service" {
+  class UserService {
+    + register(String, String) : Result
+    + login(String, String) : Result
+  }
+  class ResourceService {
+    + create(...) : Result
+    + statusCount(User) : Result
+  }
+  class ReserveRecordService {
+    + submit(...) : Result
+    + audit(...) : Result
+  }
+  class BackupService
+}
+
+package "数据访问层 dao" {
+  class DaoFactory
+  class UserDao
+  class ResourceDao
+  class ReserveRecordDao
+}
+
+package "实体层 entity / enums" {
+  class User {
+    - username : String
+    - password : String
+    - role : String
+    - registerTime : String
+  }
+  class CampusResource {
+    - id : String
+    - name : String
+    - type : String
+    - status : ResourceStatus
+    - location : String
+    - description : String
+  }
+  class ReserveRecord {
+    - recordId : String
+    - resourceId : String
+    - applicantUsername : String
+    - applyTime : LocalDateTime
+    - status : ReserveStatus
+    - rejectReason : String
+    - auditTime : LocalDateTime
+  }
+  enum ResourceStatus {
+    AVAILABLE
+    OCCUPIED
+    DISABLED
+  }
+  enum ReserveStatus {
+    PENDING
+    PASS
+    REJECT
+    CANCEL
+    + canTransferTo(ReserveStatus) : boolean
+  }
+}
+
+MainView --> ControllerFactory : 取控制器
+AdminView --> ControllerFactory
+StudentView --> ControllerFactory
+GuiFrame --> ControllerFactory
+ControllerFactory ..> UserController
+ControllerFactory ..> ResourceController
+ControllerFactory ..> ReserveController
+ControllerFactory ..> OperationLogProxy : 套代理
+ControllerFactory ..> UserControllerImpl
+UserControllerImpl ..|> UserController
+ResourceControllerImpl ..|> ResourceController
+ReserveControllerImpl ..|> ReserveController
+UserControllerImpl --> UserService
+ResourceControllerImpl --> ResourceService
+ReserveControllerImpl --> ReserveRecordService
+BackupService --> DaoFactory
+UserService --> DaoFactory
+ResourceService --> DaoFactory
+ReserveRecordService --> DaoFactory
+DaoFactory ..> UserDao : «create»
+DaoFactory ..> ResourceDao : «create»
+DaoFactory ..> ReserveRecordDao : «create»
+UserDao ..> User : 读写
+ResourceDao ..> CampusResource : 读写
+ReserveRecordDao ..> ReserveRecord : 读写
+CampusResource --> ResourceStatus
+ReserveRecord --> ReserveStatus
+ReserveRecord ..> User : applicantUsername
+ReserveRecord ..> CampusResource : resourceId
+@enduml

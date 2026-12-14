@@ -1,0 +1,111 @@
+@startuml
+left to right direction
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Microsoft YaHei"
+skinparam shadowing false
+skinparam roundCorner 6
+skinparam dpi 160
+skinparam ArrowColor #4A6FA5
+skinparam classBorderColor #5B7DB1
+skinparam classBackgroundColor #F7FAFF
+skinparam classHeaderBackgroundColor #E8F0FB
+skinparam classFontSize 12
+skinparam classAttributeFontSize 11
+skinparam classAttributeIconSize 0
+skinparam packageBorderColor #9AB0D0
+skinparam packageBackgroundColor #FFFFFF
+skinparam packageFontSize 13
+
+package "日志横切 annotation / log" {
+  annotation "OperationLog\n（注解）" as OperationLog {
+    value : String
+    operatorArg : int
+    recordCost : boolean
+  }
+  class OperationLogProxy {
+    + {static} wrap(Class, Object) : Object
+    + invoke(Object, Method, Object[]) : Object
+  }
+  class OperationLogger {
+    + {static} getInstance() : OperationLogger
+    + log(String, String, boolean, long, String) : void
+  }
+}
+
+package "多存储 storage" {
+  interface Storage {
+    + name() : String
+    + save(String, List<String>) : void
+    + load(String) : List<String>
+    + exists(String) : boolean
+  }
+  class TextFileStorage
+  class PropertiesStorage
+  class MemoryStorage
+  class StorageFactory {
+    + {static} getStorage() : Storage
+    + {static} currentMode() : String
+  }
+}
+
+package "报表 report" {
+  interface Report {
+    + title() : String
+    + lines() : List<String>
+  }
+  class PlainReport
+  abstract class ReportDecorator {
+    # inner : Report
+  }
+  class TitleDecorator
+  class BorderDecorator
+  class TimestampDecorator
+  class CountMapReportAdapter
+  class StatisticsReportBuilder {
+    + {static} build(ReportBundle) : Report
+  }
+  interface ExportTarget {
+    + write(Report) : void
+  }
+  class TextExportTarget
+}
+
+package "并发 concurrent" {
+  class AsyncExecutor {
+    + {static} getInstance() : AsyncExecutor
+    + {static} create(int, int) : AsyncExecutor
+    + submit(Runnable) : Future
+    + shutdown() : void
+  }
+  class AsyncReportService {
+    + {static} getInstance() : AsyncReportService
+    + generate(User) : ReportBundle
+  }
+  class ReportBundle {
+    + isSuccess() : boolean
+    + getCostMillis() : long
+  }
+}
+
+OperationLogProxy --> OperationLog : 读取注解
+OperationLogProxy --> OperationLogger : 写日志
+TextFileStorage ..|> Storage
+PropertiesStorage ..|> Storage
+MemoryStorage ..|> Storage
+StorageFactory ..> TextFileStorage : «create»
+StorageFactory ..> PropertiesStorage : «create»
+StorageFactory ..> MemoryStorage : «create»
+PlainReport ..|> Report
+ReportDecorator ..|> Report
+TitleDecorator --|> ReportDecorator
+BorderDecorator --|> ReportDecorator
+TimestampDecorator --|> ReportDecorator
+ReportDecorator o--> Report : 包裹
+CountMapReportAdapter ..|> Report
+TextExportTarget ..|> ExportTarget
+StatisticsReportBuilder ..> CountMapReportAdapter : «create»
+StatisticsReportBuilder --> ReportBundle : 读取四块数据
+StatisticsReportBuilder ..> PlainReport : «create»
+AsyncReportService --> AsyncExecutor : 提交四个任务
+AsyncReportService --> ReportBundle : «create»
+@enduml

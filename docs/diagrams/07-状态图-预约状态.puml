@@ -1,0 +1,39 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Microsoft YaHei"
+skinparam shadowing false
+skinparam roundCorner 8
+skinparam dpi 160
+skinparam ArrowColor #4A6FA5
+skinparam stateBorderColor #5B7DB1
+skinparam stateBackgroundColor #F7FAFF
+skinparam stateFontSize 14
+skinparam noteBackgroundColor #FFF8E1
+skinparam noteBorderColor #E0C070
+
+state "待审核\nPENDING" as PENDING
+state "已通过\nPASS" as PASS
+state "已驳回\nREJECT" as REJECT
+state "已取消\nCANCEL" as CANCEL
+
+[*] --> PENDING : 学生提交预约申请
+PENDING --> PASS : 管理员审核通过\n[冲突复核通过] / 资源置为占用、回填审核时间
+PENDING --> REJECT : 管理员驳回\n[驳回原因非空] / 写原因、回填审核时间
+PENDING --> CANCEL : 学生撤销申请
+PASS --> CANCEL : 学生取消预约 / 资源恢复为可预约
+REJECT --> [*]
+CANCEL --> [*]
+
+note right of PENDING
+  四条合法边：
+  PENDING→PASS、PENDING→REJECT、
+  PENDING→CANCEL、PASS→CANCEL。
+  判定只由 ReserveStatus.canTransferTo
+  维护一份，其余组合一律拦截。
+end note
+
+note bottom of REJECT
+  REJECT 与 CANCEL 为终态，
+  isFinal() 为 true，不可再流转。
+end note
+@enduml

@@ -1,0 +1,51 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Microsoft YaHei"
+skinparam shadowing false
+skinparam roundCorner 8
+skinparam dpi 170
+skinparam ArrowColor #4A6FA5
+skinparam activityBorderColor #5B7DB1
+skinparam activityBackgroundColor #F7FAFF
+skinparam activityDiamondBackgroundColor #FFF8E1
+skinparam activityDiamondBorderColor #E0C070
+skinparam activityFontSize 13
+
+start
+:管理员选择「审核预约」;
+:系统列出状态为 PENDING 的预约;
+:输入记录编号与审核结论（通过 / 驳回）;
+if (记录存在？) then (是)
+  if (当前状态可流转到目标状态？) then (是)
+    if (审核结论是通过？) then (是)
+      if (时段冲突复核通过？) then (是)
+        :资源状态置为「占用」;
+        :回填审核时间;
+        :保存预约记录与资源;
+        :返回「审核通过」;
+        stop
+      else (否)
+        :返回「该时间段已有预约」;
+        stop
+      endif
+    else (否)
+      if (驳回原因非空？) then (是)
+        :写入驳回原因;
+        :回填审核时间;
+        :保存预约记录，资源状态不变;
+        :返回「审核驳回」;
+        stop
+      else (否)
+        :返回「驳回原因不能为空」;
+        stop
+      endif
+    endif
+  else (否)
+    :返回「状态机不允许该流转」;
+    stop
+  endif
+else (否)
+  :返回「预约记录不存在」;
+  stop
+endif
+@enduml

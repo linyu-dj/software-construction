@@ -1,0 +1,53 @@
+@startuml
+hide methods
+hide stereotypes
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Microsoft YaHei"
+skinparam shadowing false
+skinparam roundCorner 4
+skinparam dpi 160
+skinparam ArrowColor #4A6FA5
+skinparam entityBorderColor #5B7DB1
+skinparam entityBackgroundColor #F7FAFF
+skinparam entityFontSize 13
+
+entity "用户 User\n（user.txt：4 列）" as USER {
+  * username : String <<PK>>
+  --
+  password : String
+  role : String
+  registerTime : String
+}
+
+entity "资源 CampusResource\n（resource.txt：6 列）" as RES {
+  * id : String <<PK>>
+  --
+  name : String
+  type : String
+  status : ResourceStatus
+  location : String
+  description : String
+}
+
+entity "预约记录 ReserveRecord\n（reserve.txt：10 列）" as REC {
+  * recordId : String <<PK>>
+  --
+  resourceId : String <<FK>>
+  applicantUsername : String <<FK>>
+  applyTime : LocalDateTime
+  reserveStartTime : LocalDateTime
+  reserveEndTime : LocalDateTime
+  status : ReserveStatus
+  remark : String
+  rejectReason : String
+  auditTime : LocalDateTime
+}
+
+USER ||--o{ REC : 提交（1 : N）
+RES ||--o{ REC : 被预约（1 : N）
+
+note bottom of REC
+  同一资源下，PENDING 与 PASS 的记录占用时段；
+  REJECT / CANCEL 不占时段，边界相接不算冲突。
+end note
+@enduml

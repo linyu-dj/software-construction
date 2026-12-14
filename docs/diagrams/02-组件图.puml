@@ -1,0 +1,69 @@
+@startuml
+top to bottom direction
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Microsoft YaHei"
+skinparam shadowing false
+skinparam roundCorner 8
+skinparam dpi 170
+skinparam ArrowColor #4A6FA5
+skinparam componentBorderColor #5B7DB1
+skinparam componentBackgroundColor #F7FAFF
+skinparam packageBorderColor #9AB0D0
+skinparam packageBackgroundColor #FFFFFF
+skinparam databaseBorderColor #5B7DB1
+skinparam databaseBackgroundColor #F7FAFF
+skinparam nodesep 26
+skinparam ranksep 34
+
+package "视图层 view / gui" {
+  component "控制台视图\nMainView / AdminView / StudentView" as VIEW_CON
+  component "Swing 图形视图\nGuiFrame / GuiSupport" as VIEW_GUI
+}
+
+package "控制层 controller" {
+  component "ControllerFactory\n单例 + 日志代理" as CF
+  component "UserController\nResourceController\nReserveController" as CAPI
+}
+
+package "横切 annotation / log" {
+  component "OperationLogProxy\nJDK 动态代理" as PROXY
+  component "OperationLogger\n→ operation_log.txt" as LOGGER
+}
+
+package "业务层 service / concurrent" {
+  component "UserService" as S_USER
+  component "ResourceService" as S_RES
+  component "ReserveRecordService\n预约状态机" as S_RESERVE
+  component "BackupService" as S_BACKUP
+  component "AsyncReportService\n线程池并行统计" as S_ASYNC
+}
+
+package "数据层 dao / storage" {
+  component "DaoFactory + 三个 DAO\nUserDao / ResourceDao / ReserveRecordDao" as DAO
+  component "StorageFactory + 三种存储\nText / Properties / Memory" as STORAGE
+}
+
+database "主数据文件\nuser.txt · resource.txt · reserve.txt" as FILES
+database "备份快照\nbackup/*.txt 或 *.properties" as BACKUP
+
+VIEW_CON --> CF : 取控制器
+VIEW_GUI --> CF : 取控制器
+CF --> CAPI : 返回代理对象
+PROXY ..> CAPI : 包裹接口调用
+CAPI --> S_USER
+CAPI --> S_RES
+CAPI --> S_RESERVE
+CAPI --> S_BACKUP
+S_USER --> DAO
+S_RES --> DAO
+S_RESERVE --> DAO
+S_BACKUP --> STORAGE
+DAO --> FILES : 读写
+STORAGE --> BACKUP : 快照落盘
+PROXY --> LOGGER : 注解命中后写日志
+
+note right of S_ASYNC
+  并行调用 ResourceService 与 ReserveRecordService
+  的三个统计方法，四个 Future 汇总成 ReportBundle。
+end note
+@enduml
